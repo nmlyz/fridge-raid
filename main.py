@@ -27,13 +27,29 @@ Steps
 Protein: about 29g per serving (eggs 12g, yogurt 10g, bread 7g).
 """
 
+# The gate the entry is judged against: /output/entry.txt must be UTF-8
+# text of 1 to 1000 characters, not only white space.
+MIN_CHARS = 1
+MAX_CHARS = 1000
+
+
+def validate(text: str) -> None:
+    """Refuse to write an entry the gate would reject."""
+    text.encode("utf-8")
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError(f"entry is {len(text)} characters, must be {MIN_CHARS}-{MAX_CHARS}")
+    if not text.strip():
+        raise ValueError("entry is only white space")
+
 
 def main() -> None:
+    validate(ENTRY)
     out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "entry.txt"
     path.write_text(ENTRY, encoding="utf-8")
     os.chmod(path, 0o644)
+    print(f"wrote {path} ({len(ENTRY)} characters)")
 
 
 if __name__ == "__main__":
